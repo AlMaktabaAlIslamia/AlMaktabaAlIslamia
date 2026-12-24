@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#173b2b">
 <link rel="manifest" href="manifest.webmanifest">
 <title>المكتبة الإسلامية</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -16,25 +17,73 @@ body{
  color:#26352b;
 }
 header{
- background:#173b2b;
+ background:linear-gradient(135deg,#102d21,#24543b);
  color:white;
  text-align:center;
- padding:35px 15px;
+ padding:38px 15px;
 }
-header h1{margin:0 0 10px;font-size:28px}
+header h1{margin:0 0 10px;font-size:29px}
 header p{margin:0;color:#e0e8df}
-main{max-width:700px;margin:25px auto;padding:15px}
-h2{color:#173b2b}
+main{max-width:850px;margin:25px auto;padding:15px}
+.intro{text-align:center;line-height:2;margin-bottom:28px}
+h2{color:#173b2b;font-size:21px}
+.search{
+ width:100%;
+ padding:15px;
+ border:1px solid #ddd;
+ border-radius:12px;
+ font-size:16px;
+ margin:12px 0 25px;
+ background:white;
+}
+.categories{
+ display:flex;
+ flex-wrap:wrap;
+ gap:9px;
+ margin:15px 0 28px;
+}
+.category{
+ border:1px solid #d8c9a8;
+ background:white;
+ color:#173b2b;
+ padding:10px 15px;
+ border-radius:20px;
+ cursor:pointer;
+ font-size:14px;
+}
+.category.active{
+ background:#173b2b;
+ color:white;
+}
+.books{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:18px;
+}
 .book{
  background:white;
  border-radius:14px;
- padding:20px;
- margin-top:18px;
+ overflow:hidden;
  box-shadow:0 3px 12px #00000012;
 }
-.book h3{margin-top:0;color:#173b2b}
-.book p{line-height:1.8;color:#555}
-.book a{
+.cover{
+ min-height:210px;
+ background:linear-gradient(145deg,#102d21,#286044);
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+ color:#e9d4a3;
+ padding:22px;
+ border-bottom:5px solid #b38a45;
+}
+.cover .symbol{font-size:42px;margin-bottom:15px}
+.cover h3{font-size:21px;line-height:1.8;margin:0}
+.cover p{font-size:13px;color:#eee0bd}
+.book-info{padding:18px}
+.book-info p{color:#666;line-height:1.8;font-size:14px}
+.book-info a{
  display:block;
  background:#b38a45;
  color:white;
@@ -44,32 +93,138 @@ h2{color:#173b2b}
  text-decoration:none;
  font-weight:bold;
 }
-footer{text-align:center;padding:25px;color:#777;font-size:13px}
+.empty{
+ display:none;
+ text-align:center;
+ padding:25px;
+ color:#777;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#777;
+ font-size:13px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>المكتبة الإسلامية</h1>
 <p>منارة للعلم والمعرفة</p>
 </header>
+
 <main>
+
+<div class="intro">
 <h2>مرحباً بكم في المكتبة الإسلامية</h2>
-<p>مكتبة تجمع الكتب الإسلامية النافعة في مكان واحد.</p>
-<div class="book">
+<p>مكتبة تجمع الكتب الإسلامية النافعة في مكان واحد، لنشر العلم والمعرفة.</p>
+</div>
+
+<h2>ابحث في المكتبة</h2>
+<input
+ class="search"
+ id="search"
+ type="search"
+ placeholder="اكتب اسم الكتاب أو المؤلف..."
+>
+
+<h2>أقسام المكتبة</h2>
+
+<div class="categories">
+<button class="category active" data-category="all">جميع الكتب</button>
+<button class="category" data-category="السيرة">السيرة النبوية</button>
+<button class="category" data-category="العقيدة">العقيدة والتوحيد</button>
+<button class="category" data-category="الحديث">الحديث النبوي</button>
+<button class="category" data-category="الفقه">الفقه</button>
+<button class="category" data-category="التفسير">التفسير</button>
+<button class="category" data-category="التاريخ">التاريخ الإسلامي</button>
+</div>
+
+<h2>كتب المكتبة</h2>
+
+<div class="books" id="books">
+
+<div class="book"
+ data-category="السيرة"
+ data-title="المختصر في السيرة النبوية"
+ data-author="موسى بن راشد العازمي">
+
+<div class="cover">
+<div class="symbol">☪</div>
+<h3>المختصر في السيرة النبوية</h3>
+<p>رحلة في سيرة خير البشر ﷺ</p>
+</div>
+
+<div class="book-info">
 <h3>المختصر في السيرة النبوية</h3>
 <p>تأليف: موسى بن راشد العازمي</p>
 <a href="books/seerah.pdf" target="_blank">قراءة الكتاب</a>
 </div>
+
+</div>
+
+</div>
+
+<p class="empty" id="empty">لا توجد كتب في هذا القسم حالياً.</p>
+
 </main>
+
 <footer>
 المكتبة الإسلامية © 2026
 </footer>
+
 <script>
+const search = document.getElementById("search");
+const buttons = document.querySelectorAll(".category");
+const books = document.querySelectorAll(".book");
+const empty = document.getElementById("empty");
+
+let selectedCategory = "all";
+
+function filterBooks(){
+ const query = search.value.trim().toLowerCase();
+ let visible = 0;
+
+ books.forEach(book => {
+  const category = book.dataset.category;
+  const title = book.dataset.title.toLowerCase();
+  const author = book.dataset.author.toLowerCase();
+
+  const categoryMatch =
+   selectedCategory === "all" ||
+   category === selectedCategory;
+
+  const searchMatch =
+   title.includes(query) || author.includes(query);
+
+  const show = categoryMatch && searchMatch;
+  book.style.display = show ? "" : "none";
+
+  if(show) visible++;
+ });
+
+ empty.style.display = visible ? "none" : "block";
+}
+
+buttons.forEach(button => {
+ button.addEventListener("click", () => {
+  buttons.forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  selectedCategory = button.dataset.category;
+  filterBooks();
+ });
+});
+
+search.addEventListener("input", filterBooks);
+
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
+ window.addEventListener("load", () => {
+  navigator.serviceWorker.register("./sw.js");
+ });
 }
 </script>
+
 </body>
 </html>
