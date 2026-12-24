@@ -1,0 +1,13 @@
+
+{
+  "name": "المكتبة الإسلامية",
+  "short_name": "المكتبة",
+  "description": "مكتبة تجمع الكتب الإسلامية النافعة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3eb",
+  "theme_color": "#173b2b"
+}
